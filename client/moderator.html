@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moderatör Paneli</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            color: #764ba2;
+        }
+        
+        .status {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #28a745;
+        }
+        
+        .players-section {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .player-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .player-item {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .question-section {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545, #e83e8c);
+        }
+        
+        .answers-section {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .answer-item {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .answer-correct {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+        
+        .answer-incorrect {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+        
+        .login-section {
+            text-align: center;
+            padding: 50px 0;
+        }
+        
+        .game-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Giriş Ekranı -->
+        <div id="loginSection" class="login-section">
+            <div class="header">
+                <h1>🎯 Moderatör Paneli</h1>
+                <p>Çoklu ekran oyun sistemi</p>
+            </div>
+            
+            <div class="form-group">
+                <label for="moderatorName">Moderatör Adınız:</label>
+                <input type="text" id="moderatorName" placeholder="Adınızı girin" value="Moderatör">
+            </div>
+            
+            <button class="btn" onclick="joinAsModerator()">Moderatör Olarak Giriş Yap</button>
+        </div>
+
+        <!-- Ana Panel -->
+        <div id="gamePanel" style="display: none;">
+            <div class="header">
+                <h1>🎯 Moderatör Paneli</h1>
+                <div class="status" id="gameStatus">
+                    <strong id="statusText">Oyuncular bekleniyor...</strong>
+                </div>
+            </div>
+
+            <!-- Oyuncular Bölümü -->
+            <div class="players-section">
+                <h3>👥 Bağlı Oyuncular (<span id="playerCount">0</span>)</h3>
+                <div id="playersList" class="player-list">
+                    <!-- Oyuncular burada görünecek -->
+                </div>
+            </div>
+
+            <!-- Oyun Kontrolleri -->
+            <div class="game-controls">
+                <button class="btn btn-success" id="startGameBtn" onclick="startGame()">Oyunu Başlat</button>
+                <button class="btn btn-warning" onclick="showResults()" id="showResultsBtn" disabled>Sonuçları Göster</button>
+                <button class="btn btn-danger" onclick="resetGame()">Oyunu Sıfırla</button>
+            </div>
+
+            <!-- Soru Gönderme -->
+            <div class="question-section">
+                <h3>❓ Soru Gönder</h3>
+                
+                <div class="form-group">
+                    <label for="questionText">Soru:</label>
+                    <textarea id="questionText" rows="3" placeholder="Sorunuzu buraya yazın..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Seçenekler:</label>
+                    <div class="options-grid">
+                        <input type="text" id="optionA" placeholder="A) Seçenek A">
+                        <input type="text" id="optionB" placeholder="B) Seçenek B">
+                        <input type="text" id="optionC" placeholder="C) Seçenek C">
+                        <input type="text" id="optionD" placeholder="D) Seçenek D">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="correctAnswer">Doğru Cevap:</label>
+                    <select id="correctAnswer">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                </div>
+                
+                <button class="btn" id="sendQuestionBtn" onclick="sendQuestion()" disabled>Soruyu Gönder</button>
+            </div>
+
+            <!-- Cevaplar -->
+            <div class="answers-section">
+                <h3>📝 Gelen Cevaplar</h3>
+                <div id="answersList">
+                    <!-- Cevaplar burada görünecek -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        let socket;
+        let gameState = {};
+
+        function joinAsModerator() {
+            const name = document.getElementById('moderatorName').value.trim();
+            if (!name) {
+                alert('Lütfen bir isim girin!');
+                return;
+            }
+
+            // Socket bağlantısı
+            socket = io();
+            
+            socket.emit('join-as-moderator', { name: name });
+            
+            socket.on('role-confirmed', (data) => {
+                gameState = data.gameState;
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('gamePanel').style.display = 'block';
+                updateUI();
+            });
+            
+            setupSocketListeners();
+        }
+
+        function setupSocketListeners() {
+            socket.on('game-updated', (newGameState) => {
+                gameState = newGameState;
+                updateUI();
+            });
+
+            socket.on('answer-received', (data) => {
+                addAnswerToList(data);
+            });
+
+            socket.on('game-started', () => {
+                updateUI();
+            });
+        }
+
+        function updateUI() {
+            // Oyuncu sayısı ve listesi
+            document.getElementById('playerCount').textContent = gameState.players.length;
+            
+            const playersList = document.getElementById('playersList');
+            playersList.innerHTML = '';
+            gameState.players.forEach(player => {
+                const playerDiv = document.createElement('div');
+                playerDiv.className = 'player-item';
+                playerDiv.textContent = player.name;
+                playersList.appendChild(playerDiv);
+            });
+
+            // Oyun durumu
+            const statusText = document.getElementById('statusText');
+            const startGameBtn = document.getElementById('startGameBtn');
+            const sendQuestionBtn = document.getElementById('sendQuestionBtn');
+
+            if (gameState.gameStarted) {
+                statusText.textContent = 'Oyun başlamış - Sorular gönderilebilir';
+                startGameBtn.disabled = true;
+                startGameBtn.textContent = 'Oyun Başlamış';
+                sendQuestionBtn.disabled = false;
+            } else {
+                statusText.textContent = `${gameState.players.length} oyuncu bekleniyor...`;
+                startGameBtn.disabled = gameState.players.length === 0;
+                sendQuestionBtn.disabled = true;
+            }
+        }
+
+        function startGame() {
+            if (gameState.players.length === 0) {
+                alert('En az bir oyuncu gerekli!');
+                return;
+            }
+            socket.emit('start-game');
+        }
+
+        function sendQuestion() {
+            const question = document.getElementById('questionText').value.trim();
+            const optionA = document.getElementById('optionA').value.trim();
+            const optionB = document.getElementById('optionB').value.trim();
+            const optionC = document.getElementById('optionC').value.trim();
+            const optionD = document.getElementById('optionD').value.trim();
+            const correctAnswer = document.getElementById('correctAnswer').value;
+
+            if (!question || !optionA || !optionB || !optionC || !optionD) {
+                alert('Lütfen tüm alanları doldurun!');
+                return;
+            }
+
+            const questionData = {
+                question: question,
+                options: {
+                    A: optionA,
+                    B: optionB,
+                    C: optionC,
+                    D: optionD
+                },
+                correctAnswer: correctAnswer
+            };
+
+            socket.emit('send-question', questionData);
+            
+            // Cevap listesini temizle
+            document.getElementById('answersList').innerHTML = '<p>Cevaplar bekleniyor...</p>';
+            document.getElementById('showResultsBtn').disabled = false;
+            
+            // Formu temizle
+            document.getElementById('questionText').value = '';
+            document.getElementById('optionA').value = '';
+            document.getElementById('optionB').value = '';
+            document.getElementById('optionC').value = '';
+            document.getElementById('optionD').value = '';
+        }
+
+        function addAnswerToList(data) {
+            const answersList = document.getElementById('answersList');
+            
+            // İlk cevapsa "bekleniyor" mesajını kaldır
+            if (answersList.textContent.includes('Cevaplar bekleniyor')) {
+                answersList.innerHTML = '';
+            }
+            
+            const answerDiv = document.createElement('div');
+            answerDiv.className = `answer-item ${data.isCorrect ? 'answer-correct' : 'answer-incorrect'}`;
+            answerDiv.innerHTML = `
+                <strong>${data.player}</strong> - Cevap: ${data.answer} 
+                ${data.isCorrect ? '✅ Doğru' : '❌ Yanlış'}
+            `;
+            answersList.appendChild(answerDiv);
+        }
+
+        function showResults() {
+            socket.emit('show-results');
+        }
+
+        function resetGame() {
+            if (confirm('Oyunu sıfırlamak istediğinizden emin misiniz?')) {
+                socket.emit('reset-game');
+                document.getElementById('answersList').innerHTML = '';
+                document.getElementById('showResultsBtn').disabled = true;
+            }
+        }
+    </script>
+</body>
+</html>
